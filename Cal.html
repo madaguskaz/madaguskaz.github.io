@@ -229,7 +229,7 @@
     <section id="page-settings" class="page"><div class="page-intro"><h2>ตั้งค่าและสำรองข้อมูล</h2><p>กำหนดเป้าหมายและจัดการข้อมูลในอุปกรณ์</p></div><div class="settings-grid"><article class="panel"><h3>เป้าหมายรายวัน</h3>
       
       <!-- ตั้งค่าตัวคูณโปรตีน (1.6 - 2.2) -->
-      <div style="background:#f4f9f6; border:1px solid #d5e8dd; border-radius:10px; padding:12px; margin-bottom:12px;">
+      <div style="background:#f4f9f6; border:1px solid #d5e8dd; border-radius:10px; padding:12px; margin-bottom:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <label for="proteinMultiplierSelect" style="font-size:12px; font-weight:600; color:var(--green);">🥩 ตัวคูณโปรตีน (g / น้ำหนักตัว 1 kg)</label>
           <span id="proteinMultiplierPreview" style="font-size:11px; font-weight:600; color:#245440; background:#e2f2ea; padding:2px 8px; border-radius:12px;">—</span>
@@ -249,7 +249,26 @@
         <small class="muted" style="display:block; margin-top:5px; font-size:11px;">โปรตีนที่ลดลงหรือเพิ่มขึ้นจะถูกนำไปปรับกับคาร์โบไฮเดรตทั้งหมด (1:1) โดยคงพลังงานรวมเดิม</small>
       </div>
 
-      <button class="secondary-btn full" id="autoCalcBtn" style="margin-top:0; margin-bottom:12px; background:#e7f4ed; color:var(--green); border:1px solid #bce1ce;">⚡ คำนวณเป้าหมายอัตโนมัติ (จาก BMR/TDEE + ตัวคูณโปรตีน)</button>
+      <!-- ตั้งค่าตัวคูณไขมัน (0.6 - 0.8) -->
+      <div style="background:#f9f7fc; border:1px solid #e4dcf0; border-radius:10px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label for="fatMultiplierSelect" style="font-size:12px; font-weight:600; color:#694f94;">🥑 ตัวคูณไขมัน (g / น้ำหนักตัว 1 kg)</label>
+          <span id="fatMultiplierPreview" style="font-size:11px; font-weight:600; color:#5a4182; background:#ede6f7; padding:2px 8px; border-radius:12px;">—</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="fatMultiplierSelect" style="flex:1; padding:8px; font-size:12px; border-radius:8px; border:1px solid #dfd5ed; background:#fff;">
+            <option value="0.6">0.6 g/kg — ไขมันต่ำ (เน้นคาร์บซ้อมเวทสูง / ช่วงลีน)</option>
+            <option value="0.65">0.65 g/kg — ไขมันค่อนข้างต่ำ (คุมไขมัน)</option>
+            <option value="0.7" selected>0.7 g/kg — ไขมันสมดุล (ดูแลฮอร์โมน & เติมคาร์บได้เต็มที่)</option>
+            <option value="0.75">0.75 g/kg — ไขมันปานกลาง (อิ่มท้องนาน)</option>
+            <option value="0.8">0.8 g/kg — ไขมันเหมาะสมสูงสุด (สายธรรมชาติ / สมดุลฮอร์โมน)</option>
+          </select>
+          <button class="secondary-btn" id="applyFatMultBtn" style="white-space:nowrap; padding:8px 11px; font-size:12px; background:#efe9f8; color:#5a4182; border:1px solid #d7c9ec;">คำนวณไขมัน</button>
+        </div>
+        <small class="muted" style="display:block; margin-top:5px; font-size:11px;">ไขมันที่ลดลงหรือเพิ่มขึ้นจะถูกแปลงแคลอรี (9 kcal/g) ไปเพิ่มหรือลดที่คาร์บ (4 kcal/g) แทน</small>
+      </div>
+
+      <button class="secondary-btn full" id="autoCalcBtn" style="margin-top:0; margin-bottom:12px; background:#e7f4ed; color:var(--green); border:1px solid #bce1ce;">⚡ คำนวณเป้าหมายอัตโนมัติ (BMR/TDEE + โปรตีน + ไขมัน)</button>
       
       <div style="background:#f4f9f6; border:1px solid #d5e8dd; border-radius:10px; padding:12px; margin-bottom:14px;">
         <label style="font-size:12px; font-weight:600; color:var(--green); display:block; margin-bottom:6px;">🎯 กำหนดแคลอรีเป้าหมาย (เช่น ทำ Calorie Deficit)</label>
@@ -385,7 +404,7 @@ const $=id=>document.getElementById(id);
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 
 const fmt=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:1});
-const defaults={calories:2000,protein:100,carbs:220,fat:65,water:2000,height:0,targetWeight:0,gender:'male',age:25,activity:1.2,restDays:[],restType:'active',proteinMultiplier:1.8};
+const defaults={calories:2000,protein:100,carbs:220,fat:65,water:2000,height:0,targetWeight:0,gender:'male',age:25,activity:1.2,restDays:[],restType:'active',proteinMultiplier:1.8,fatMultiplier:0.7};
 let settings={...defaults};
 
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;['meals','weights','water','library','meta'].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id',autoIncrement:true})})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -395,7 +414,7 @@ function add(store,obj){return new Promise((res,rej)=>{const r=tx(store,'readwri
 function put(store,obj){return new Promise((res,rej)=>{const r=tx(store,'readwrite').put(obj);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function del(store,id){return new Promise((res,rej)=>{const r=tx(store,'readwrite').delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
 function clearStore(store){return new Promise((res,rej)=>{const r=tx(store,'readwrite').clear();r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
-function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function getMeta(key){return all('meta').then(a=>a.find(x=>x.key===key)?.value)}
 
 async function setMeta(key, value) {
@@ -423,16 +442,17 @@ async function getLatestWeight() {
   return Number(rows[0]?.weight) || 0;
 }
 
-async function updateProteinMultiplierPreview() {
-  const badge = $('proteinMultiplierPreview');
-  if (!badge) return;
-  const mult = Number($('proteinMultiplierSelect')?.value) || 1.8;
+async function updateMultiplierPreviews() {
   const w = await getLatestWeight();
-  if (w > 0) {
-    const pro = Math.round(w * mult);
-    badge.textContent = `${w} kg × ${mult} = ${pro} g`;
-  } else {
-    badge.textContent = 'ยังไม่มีน้ำหนักล่าสุด';
+  const proBadge = $('proteinMultiplierPreview');
+  if (proBadge) {
+    const pMult = Number($('proteinMultiplierSelect')?.value) || 1.8;
+    proBadge.textContent = w > 0 ? `${w} kg × ${pMult} = ${Math.round(w * pMult)} g` : 'ยังไม่มีน้ำหนักล่าสุด';
+  }
+  const fatBadge = $('fatMultiplierPreview');
+  if (fatBadge) {
+    const fMult = Number($('fatMultiplierSelect')?.value) || 0.7;
+    fatBadge.textContent = w > 0 ? `${w} kg × ${fMult} = ${Math.round(w * fMult)} g` : 'ยังไม่มีน้ำหนักล่าสุด';
   }
 }
 
@@ -452,6 +472,9 @@ async function loadSettings(){
   if ($('proteinMultiplierSelect')) {
     $('proteinMultiplierSelect').value = String(settings.proteinMultiplier || 1.8);
   }
+  if ($('fatMultiplierSelect')) {
+    $('fatMultiplierSelect').value = String(settings.fatMultiplier || 0.7);
+  }
   
   const savedApiKey = await getMeta('apiKey');
   if(savedApiKey) $('apiKey').value = savedApiKey;
@@ -465,7 +488,7 @@ async function loadSettings(){
   });
   $('restDayTypeSelect').value = settings.restType || 'active';
   updateRestDayPreview();
-  await updateProteinMultiplierPreview();
+  await updateMultiplierPreviews();
 }
 
 function getRestDayTargets(basePro, baseFat, baseWater, restType) {
@@ -511,7 +534,7 @@ function updateRestDayPreview() {
   }
 }
 
-function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===page));const names={dashboard:'ภาพรวมสุขภาพ',scanner:'เพิ่มอาหาร AI',diary:'บันทึกอาหาร',weight:'น้ำหนักและสุขภาพ',fasting:'IF / Fasting',library:'คลังอาหาร',settings:'ตั้งค่าและสำรองข้อมูล'};$('pageTitle').textContent=names[page];if(page==='dashboard')renderDashboard();if(page==='diary')renderDiary();if(page==='weight')renderWeights();if(page==='library')renderLibrary();if(page==='settings')updateProteinMultiplierPreview()}
+function navigate(page){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));document.querySelectorAll('.nav-item').forEach(x=>x.classList.toggle('active',x.dataset.page===page));const names={dashboard:'ภาพรวมสุขภาพ',scanner:'เพิ่มอาหาร AI',diary:'บันทึกอาหาร',weight:'น้ำหนักและสุขภาพ',fasting:'IF / Fasting',library:'คลังอาหาร',settings:'ตั้งค่าและสำรองข้อมูล'};$('pageTitle').textContent=names[page];if(page==='dashboard')renderDashboard();if(page==='diary')renderDiary();if(page==='weight')renderWeights();if(page==='library')renderLibrary();if(page==='settings')updateMultiplierPreviews()}
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)navigate(b.dataset.go)});
 
@@ -854,7 +877,7 @@ $('pickLibList').addEventListener('click', async e=>{
 });
 
 $('diaryDate').addEventListener('change',renderDiary);
-$('saveWeight').onclick=async()=>{const w=+$('weightInput').value;if(!w)return toast('กรุณากรอกน้ำหนัก');await add('weights',{date:$('weightDate').value||today(),weight:w});$('weightInput').value='';toast('บันทึกน้ำหนักแล้ว');renderWeights();updateProteinMultiplierPreview()};
+$('saveWeight').onclick=async()=>{const w=+$('weightInput').value;if(!w)return toast('กรุณากรอกน้ำหนัก');await add('weights',{date:$('weightDate').value||today(),weight:w});$('weightInput').value='';toast('บันทึกน้ำหนักแล้ว');renderWeights();updateMultiplierPreviews()};
 
 function calculateBmrTdee(weight, height, age, gender, activity) {
   if (!weight || !height || !age) return { bmr: 0, tdee: 0 };
@@ -887,7 +910,7 @@ async function renderWeights(){
 }
 
 async function applyProteinMultiplierShift(showAlert = true) {
-  await updateProteinMultiplierPreview();
+  await updateMultiplierPreviews();
   const w = await getLatestWeight();
   if (!w) {
     if (showAlert) toast('กรุณาบันทึกน้ำหนักล่าสุดในหน้า "น้ำหนักและสุขภาพ" ก่อน');
@@ -897,7 +920,7 @@ async function applyProteinMultiplierShift(showAlert = true) {
   const newPro = Math.round(w * mult);
   const oldPro = Number($('goalProtein').value) || 0;
   const oldCarb = Number($('goalCarbs').value) || 0;
-  const deltaPro = oldPro - newPro; // ถ้าโปรตีนลด deltaPro จะเป็นบวก -> นำไปเพิ่มคาร์บทั้งหมด (1:1 เพราะ 4 kcal/g เท่ากัน)
+  const deltaPro = oldPro - newPro; // โปรตีนที่ลดลง/เพิ่มขึ้น โอนไปที่คาร์บทั้งหมด (1:1 เพราะ 4 kcal/g เท่ากัน)
 
   const newCarb = Math.max(0, Math.round(oldCarb + deltaPro));
   $('goalProtein').value = newPro;
@@ -915,8 +938,43 @@ async function applyProteinMultiplierShift(showAlert = true) {
   }
 }
 
+async function applyFatMultiplierShift(showAlert = true) {
+  await updateMultiplierPreviews();
+  const w = await getLatestWeight();
+  if (!w) {
+    if (showAlert) toast('กรุณาบันทึกน้ำหนักล่าสุดในหน้า "น้ำหนักและสุขภาพ" ก่อน');
+    return;
+  }
+  const mult = Number($('fatMultiplierSelect').value) || 0.7;
+  const newFat = Math.round(w * mult);
+  const oldFat = Number($('goalFat').value) || 0;
+  const oldCarb = Number($('goalCarbs').value) || 0;
+  const deltaFat = oldFat - newFat; // กรัมไขมันที่ลดลง (ถ้าเป็นบวก)
+
+  // แปลงพลังงานไขมัน (9 kcal/g) เป็นคาร์บ (4 kcal/g) เพื่อคงแคลอรีรวมเดิม
+  const deltaCarb = Math.round((deltaFat * 9) / 4);
+  const newCarb = Math.max(0, oldCarb + deltaCarb);
+
+  $('goalFat').value = newFat;
+  $('goalCarbs').value = newCarb;
+
+  updateRestDayPreview();
+  if (showAlert) {
+    if (deltaFat > 0) {
+      toast(`ไขมันลดลง ${deltaFat}g (เหลือ ${newFat}g) → นำไปเพิ่มคาร์บ +${deltaCarb}g (เป็น ${newCarb}g) แล้ว`);
+    } else if (deltaFat < 0) {
+      toast(`ไขมันเพิ่มขึ้น ${Math.abs(deltaFat)}g (เป็น ${newFat}g) → ปรับลดคาร์บ ${deltaCarb}g (เหลือ ${newCarb}g) แล้ว`);
+    } else {
+      toast(`ไขมันอยู่ที่ ${newFat}g (${w} kg × ${mult}) ตามเดิม`);
+    }
+  }
+}
+
 $('proteinMultiplierSelect').addEventListener('change', () => applyProteinMultiplierShift(true));
 $('applyProteinMultBtn').onclick = () => applyProteinMultiplierShift(true);
+
+$('fatMultiplierSelect').addEventListener('change', () => applyFatMultiplierShift(true));
+$('applyFatMultBtn').onclick = () => applyFatMultiplierShift(true);
 
 $('autoCalcBtn').onclick=async()=>{
   const rows=(await all('weights')).sort((a,b)=>b.date.localeCompare(a.date));
@@ -925,13 +983,13 @@ $('autoCalcBtn').onclick=async()=>{
   const { tdee } = calculateBmrTdee(w, h, a, g, act);
   if(!tdee) return toast('คำนวณไม่สำเร็จ');
 
-  const mult = Number($('proteinMultiplierSelect')?.value) || 1.8;
-  const proG = Math.round(w * mult);
+  const proMult = Number($('proteinMultiplierSelect')?.value) || 1.8;
+  const fatMult = Number($('fatMultiplierSelect')?.value) || 0.7;
+  const proG = Math.round(w * proMult);
+  const fatG = Math.round(w * fatMult);
   const proKcal = proG * 4;
-  const remKcal = Math.max(0, tdee - proKcal);
-  // แบ่งแคลอรีที่เหลือเป็นไขมัน ~30% (อย่างน้อย 0.6g/kg) และส่วนที่เหลือทั้งหมดเป็นคาร์โบไฮเดรต
-  const fatG = Math.max(Math.round(w * 0.6), Math.round((remKcal * 0.30) / 9));
-  const carbG = Math.max(0, Math.round((remKcal - (fatG * 9)) / 4));
+  const fatKcal = fatG * 9;
+  const carbG = Math.max(0, Math.round((tdee - proKcal - fatKcal) / 4));
 
   $('goalCalories').value = tdee;
   $('targetKcalInput').value = tdee;
@@ -940,7 +998,7 @@ $('autoCalcBtn').onclick=async()=>{
   $('goalFat').value = fatG;
   $('goalWater').value = Math.round(w * 35);
   updateRestDayPreview();
-  toast(`คำนวณเป้าหมายจาก TDEE (${tdee} kcal) และโปรตีน ${mult} g/kg (${proG}g) แล้ว`);
+  toast(`คำนวณเป้าหมายจาก TDEE (${tdee} kcal) · โปรตีน ${proMult}g/kg · ไขมัน ${fatMult}g/kg แล้ว`);
 };
 
 $('deficitModeSelect').addEventListener('change', () => {
@@ -1023,7 +1081,7 @@ $('clearMealSortBtn').addEventListener('click', () => {
   renderDashboard();
 });
 
-$('weightHistory').addEventListener('click',async e=>{const b=e.target.closest('[data-del-weight]');if(b){await del('weights',Number(b.dataset.delWeight));renderWeights();updateProteinMultiplierPreview()}});
+$('weightHistory').addEventListener('click',async e=>{const b=e.target.closest('[data-del-weight]');if(b){await del('weights',Number(b.dataset.delWeight));renderWeights();updateMultiplierPreviews()}});
 ['goalProtein', 'goalFat', 'goalWater'].forEach(id => {
   $(id).addEventListener('input', updateRestDayPreview);
 });
@@ -1033,6 +1091,7 @@ $('saveGoals').onclick=async()=>{
   const checkedRestDays = Array.from(document.querySelectorAll('#restDaysCheckboxes input[type="checkbox"]:checked')).map(cb => Number(cb.value));
   const restType = $('restDayTypeSelect').value || 'active';
   const proteinMultiplier = Number($('proteinMultiplierSelect')?.value) || 1.8;
+  const fatMultiplier = Number($('fatMultiplierSelect')?.value) || 0.7;
   settings={
     ...settings,
     calories:+$('goalCalories').value||2000,
@@ -1042,7 +1101,8 @@ $('saveGoals').onclick=async()=>{
     water:+$('goalWater').value||2000,
     restDays: checkedRestDays,
     restType: restType,
-    proteinMultiplier: proteinMultiplier
+    proteinMultiplier: proteinMultiplier,
+    fatMultiplier: fatMultiplier
   };
   await setMeta('settings',settings);
   updateRestDayPreview();
