@@ -171,7 +171,7 @@
       <button class="secondary-btn full" id="saveProfile">บันทึกข้อมูลส่วนตัว</button>
       <div class="bmi-box"><small>BMI ล่าสุด</small><b id="bmiValue">—</b><span id="bmiLabel">กรอกส่วนสูงและน้ำหนัก</span></div>
       <div class="calc-info-box">
-        <div><span>BMR (อัตราเผาผลาญพื้นฐาน):</span> <strong id="bmrValue">— kcal</strong></div>
+        <div><span>BMR (Mifflin-St Jeor):</span> <strong id="bmrValue">— kcal</strong></div>
         <div><span>TDEE (พลังงานที่ใช้ต่อวัน):</span> <strong id="tdeeValue">— kcal</strong></div>
       </div>
     </article></div><article class="panel"><div class="panel-head"><h3>ประวัติน้ำหนัก</h3></div><div id="weightHistory" class="table-wrap"></div></article></section>
@@ -268,7 +268,7 @@
         <small class="muted" style="display:block; margin-top:5px; font-size:11px;">ไขมันที่ลดลงหรือเพิ่มขึ้นจะถูกแปลงแคลอรี (9 kcal/g) ไปเพิ่มหรือลดที่คาร์บ (4 kcal/g) แทน</small>
       </div>
 
-      <button class="secondary-btn full" id="autoCalcBtn" style="margin-top:0; margin-bottom:12px; background:#e7f4ed; color:var(--green); border:1px solid #bce1ce;">⚡ คำนวณเป้าหมายอัตโนมัติ (BMR/TDEE + โปรตีน + ไขมัน)</button>
+      <button class="secondary-btn full" id="autoCalcBtn" style="margin-top:0; margin-bottom:12px; background:#e7f4ed; color:var(--green); border:1px solid #bce1ce;">⚡ คำนวณเป้าหมายอัตโนมัติ (Mifflin-St Jeor + โปรตีน + ไขมัน)</button>
       
       <div style="background:#f4f9f6; border:1px solid #d5e8dd; border-radius:10px; padding:12px; margin-bottom:14px;">
         <label style="font-size:12px; font-weight:600; color:var(--green); display:block; margin-bottom:6px;">🎯 กำหนดแคลอรีเป้าหมาย (เช่น ทำ Calorie Deficit)</label>
@@ -286,7 +286,7 @@
       <div class="settings-fields"><label>พลังงาน (kcal)<input id="goalCalories" type="number"></label><label>โปรตีน (g)<input id="goalProtein" type="number"></label><label>คาร์โบไฮเดรต (g)<input id="goalCarbs" type="number"></label><label>ไขมัน (g)<input id="goalFat" type="number"></label><label>น้ำดื่ม (ml)<input id="goalWater" type="number"></label></div>
 
       <div style="background:#f6f9fb; border:1px solid #dce7ee; border-radius:10px; padding:12px; margin-top:14px;">
-        <label style="font-size:12px; font-weight:600; color:#2b5c78; display:block; margin-bottom:6px;">🛌 กำหนดวันพัก (Rest Days) และอัตราส่วนวันพัก</label>
+        <label style="font-size:12px; font-weight:600; color:#2b5c78; display:block; margin-bottom:6px;">🛌 กำหนดวันพัก (Rest Days) และแคลอรีวันพักจาก Cal เป้าหมาย</label>
         <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;" id="restDaysCheckboxes">
           <label style="display:inline-flex; align-items:center; gap:4px; font-size:12px; background:#fff; border:1px solid #d5e2ea; padding:5px 9px; border-radius:7px; cursor:pointer;"><input type="checkbox" value="1" style="width:auto; margin:0;"> จันทร์</label>
           <label style="display:inline-flex; align-items:center; gap:4px; font-size:12px; background:#fff; border:1px solid #d5e2ea; padding:5px 9px; border-radius:7px; cursor:pointer;"><input type="checkbox" value="2" style="width:auto; margin:0;"> อังคาร</label>
@@ -296,10 +296,10 @@
           <label style="display:inline-flex; align-items:center; gap:4px; font-size:12px; background:#fff; border:1px solid #d5e2ea; padding:5px 9px; border-radius:7px; cursor:pointer;"><input type="checkbox" value="6" style="width:auto; margin:0;"> เสาร์</label>
           <label style="display:inline-flex; align-items:center; gap:4px; font-size:12px; background:#fff; border:1px solid #d5e2ea; padding:5px 9px; border-radius:7px; cursor:pointer;"><input type="checkbox" value="0" style="width:auto; margin:0;"> อาทิตย์</label>
         </div>
-        <label style="font-size:11px; color:#5a6e7a; display:block; margin-bottom:4px;">รูปแบบวันพัก (คงโปรตีนเดิม + ไขมันเดิม ปรับลดคาร์บตามอัตราส่วน)</label>
+        <label style="font-size:11px; color:#5a6e7a; display:block; margin-bottom:4px;">รูปแบบวันพัก (อิงจากพลังงานเป้าหมาย · คงโปรตีนและไขมันเดิม · ปรับคาร์บตามแคลอรีวันพัก)</label>
         <select id="restDayTypeSelect" style="width:100%; padding:8px; font-size:12px; border-radius:8px; border:1px solid #d5e2ea; background:#fff;">
-          <option value="active">วันพักแบบขยับตัวบ้าง (Active Rest) — คาร์บ 1.2 : โปรตีน 1</option>
-          <option value="full">วันพักสนิท / นั่งทำงานทั้งวัน (Full Rest) — คาร์บ 1.0 : โปรตีน 1</option>
+          <option value="active">วันพักแบบขยับตัวบ้าง (Active Rest) — 90% ของ Cal เป้าหมาย</option>
+          <option value="full">วันพักสนิท / นั่งทำงานทั้งวัน (Full Rest) — 85% ของ Cal เป้าหมาย</option>
         </select>
         <div id="restDayPreviewBox" style="margin-top:8px; padding:8px 10px; background:#fff; border-radius:8px; border:1px dashed #c8dae6; font-size:11px; color:#2b5c78;">
           ตัวอย่างเป้าหมายวันพัก: —
@@ -491,13 +491,16 @@ async function loadSettings(){
   await updateMultiplierPreviews();
 }
 
-function getRestDayTargets(basePro, baseFat, baseWater, restType) {
-  const ratio = restType === 'full' ? 1.0 : 1.2;
+// คำนวณเป้าหมายวันพักโดยอ้างอิงจากพลังงาน (kcal) เป้าหมายที่กำหนดไว้
+function getRestDayTargets(baseCal, basePro, baseFat, baseWater, restType) {
+  const factor = restType === 'full' ? 0.85 : 0.90;
+  const targetCal = Math.max(0, Number(baseCal || 2000));
   const p = Math.round(Number(basePro || 0));
   const f = Math.round(Number(baseFat || 0));
-  const c = Math.round(p * ratio);
-  const kcal = Math.round((p * 4) + (c * 4) + (f * 9));
-  return { calories: kcal, protein: p, carbs: c, fat: f, water: Number(baseWater || 2000), ratio };
+  const kcal = Math.round(targetCal * factor);
+  const nonCarbKcal = (p * 4) + (f * 9);
+  const c = Math.max(0, Math.round((kcal - nonCarbKcal) / 4));
+  return { calories: kcal, protein: p, carbs: c, fat: f, water: Number(baseWater || 2000), factor };
 }
 
 function getGoalsForDate(dateStr) {
@@ -518,19 +521,20 @@ function getGoalsForDate(dateStr) {
     };
   }
   const restType = settings.restType || 'active';
-  const t = getRestDayTargets(settings.protein, settings.fat, settings.water, restType);
+  const t = getRestDayTargets(settings.calories, settings.protein, settings.fat, settings.water, restType);
   return { isRest: true, restType, ...t };
 }
 
 function updateRestDayPreview() {
+  const cal = Number($('goalCalories')?.value) || settings.calories || 2000;
   const p = Number($('goalProtein')?.value) || settings.protein || 0;
   const f = Number($('goalFat')?.value) || settings.fat || 0;
   const w = Number($('goalWater')?.value) || settings.water || 2000;
   const type = $('restDayTypeSelect')?.value || 'active';
-  const t = getRestDayTargets(p, f, w, type);
-  const label = type === 'full' ? 'Full Rest (1.0 : 1)' : 'Active Rest (1.2 : 1)';
+  const t = getRestDayTargets(cal, p, f, w, type);
+  const label = type === 'full' ? 'Full Rest (85% ของ Cal เป้าหมาย)' : 'Active Rest (90% ของ Cal เป้าหมาย)';
   if ($('restDayPreviewBox')) {
-    $('restDayPreviewBox').innerHTML = `<b>เป้าหมาย${label}:</b> พลังงาน ~<b>${fmt(t.calories)}</b> kcal · โปรตีน <b>${t.protein}g</b> · คาร์บ <b>${t.carbs}g</b> · ไขมัน <b>${t.fat}g</b>`;
+    $('restDayPreviewBox').innerHTML = `<b>เป้าหมาย${label}:</b> พลังงาน <b>${fmt(t.calories)}</b> kcal (จากเป้า ${fmt(cal)} kcal) · โปรตีน <b>${t.protein}g</b> · คาร์บ <b>${t.carbs}g</b> · ไขมัน <b>${t.fat}g</b>`;
   }
 }
 
@@ -549,7 +553,7 @@ async function renderDashboard(){
   const badge = $('dayModeBadge');
   if (badge) {
     if (dayGoal.isRest) {
-      const modeName = dayGoal.restType === 'full' ? 'วันพักสนิท (Full Rest 1.0:1)' : 'วันพักขยับตัวบ้าง (Active Rest 1.2:1)';
+      const modeName = dayGoal.restType === 'full' ? 'วันพักสนิท (Full Rest 85%)' : 'วันพักขยับตัวบ้าง (Active Rest 90%)';
       badge.textContent = `🛌 ${modeName}`;
       badge.style.background = '#e6f1f8';
       badge.style.color = '#2b5c78';
@@ -879,10 +883,11 @@ $('pickLibList').addEventListener('click', async e=>{
 $('diaryDate').addEventListener('change',renderDiary);
 $('saveWeight').onclick=async()=>{const w=+$('weightInput').value;if(!w)return toast('กรุณากรอกน้ำหนัก');await add('weights',{date:$('weightDate').value||today(),weight:w});$('weightInput').value='';toast('บันทึกน้ำหนักแล้ว');renderWeights();updateMultiplierPreviews()};
 
+// สูตร Mifflin-St Jeor สำหรับคำนวณ BMR และ TDEE
 function calculateBmrTdee(weight, height, age, gender, activity) {
   if (!weight || !height || !age) return { bmr: 0, tdee: 0 };
-  let bmr = (10 * weight) + (6.25 * height) - (5 * age);
-  bmr = gender === 'male' ? bmr + 5 : bmr - 161;
+  const base = (10 * Number(weight)) + (6.25 * Number(height)) - (5 * Number(age));
+  const bmr = gender === 'male' ? base + 5 : base - 161;
   return { bmr: Math.round(bmr), tdee: Math.round(bmr * Number(activity)) };
 }
 
@@ -920,7 +925,7 @@ async function applyProteinMultiplierShift(showAlert = true) {
   const newPro = Math.round(w * mult);
   const oldPro = Number($('goalProtein').value) || 0;
   const oldCarb = Number($('goalCarbs').value) || 0;
-  const deltaPro = oldPro - newPro; // โปรตีนที่ลดลง/เพิ่มขึ้น โอนไปที่คาร์บทั้งหมด (1:1 เพราะ 4 kcal/g เท่ากัน)
+  const deltaPro = oldPro - newPro;
 
   const newCarb = Math.max(0, Math.round(oldCarb + deltaPro));
   $('goalProtein').value = newPro;
@@ -949,9 +954,8 @@ async function applyFatMultiplierShift(showAlert = true) {
   const newFat = Math.round(w * mult);
   const oldFat = Number($('goalFat').value) || 0;
   const oldCarb = Number($('goalCarbs').value) || 0;
-  const deltaFat = oldFat - newFat; // กรัมไขมันที่ลดลง (ถ้าเป็นบวก)
+  const deltaFat = oldFat - newFat;
 
-  // แปลงพลังงานไขมัน (9 kcal/g) เป็นคาร์บ (4 kcal/g) เพื่อคงแคลอรีรวมเดิม
   const deltaCarb = Math.round((deltaFat * 9) / 4);
   const newCarb = Math.max(0, oldCarb + deltaCarb);
 
@@ -998,7 +1002,7 @@ $('autoCalcBtn').onclick=async()=>{
   $('goalFat').value = fatG;
   $('goalWater').value = Math.round(w * 35);
   updateRestDayPreview();
-  toast(`คำนวณเป้าหมายจาก TDEE (${tdee} kcal) · โปรตีน ${proMult}g/kg · ไขมัน ${fatMult}g/kg แล้ว`);
+  toast(`คำนวณเป้าหมายจาก Mifflin-St Jeor TDEE (${tdee} kcal) · โปรตีน ${proMult}g/kg · ไขมัน ${fatMult}g/kg แล้ว`);
 };
 
 $('deficitModeSelect').addEventListener('change', () => {
@@ -1082,7 +1086,7 @@ $('clearMealSortBtn').addEventListener('click', () => {
 });
 
 $('weightHistory').addEventListener('click',async e=>{const b=e.target.closest('[data-del-weight]');if(b){await del('weights',Number(b.dataset.delWeight));renderWeights();updateMultiplierPreviews()}});
-['goalProtein', 'goalFat', 'goalWater'].forEach(id => {
+['goalCalories', 'goalProtein', 'goalFat', 'goalWater'].forEach(id => {
   $(id).addEventListener('input', updateRestDayPreview);
 });
 $('restDayTypeSelect').addEventListener('change', updateRestDayPreview);
